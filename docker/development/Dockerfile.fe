@@ -1,0 +1,11 @@
+FROM node:24.5.0-alpine
+
+WORKDIR /app
+COPY ehr-fe/package*.json ./
+RUN npm install
+
+COPY ehr-fe/.env .env
+COPY ehr-fe/ .
+
+EXPOSE 5173
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ehr_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - ehr-proxy-network
+
+  ehr-fe:
+    build:
+      context: ../..
+      dockerfile: docker/development/Dockerfile.fe
+    volumes:
+      - ../../ehr-fe:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    networks:
+      - ehr-proxy-network
+
+  ehr-be:
+    build:
+      context: ../..
+      dockerfile: docker/development/Dockerfile.be
+    volumes:
+      - ../../ehr-be:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+      - "5555:5555" # Prisma Studio
+    networks:
+      - ehr-proxy-network
+
+networks:
+  ehr-proxy-network:
+    driver: bridge
+
+volumes:
+  postgres-data:

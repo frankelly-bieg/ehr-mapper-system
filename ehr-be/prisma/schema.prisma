@@ -1,0 +1,69 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+model Client {
+  id         Int          @id @default(autoincrement())
+  name       String
+  client_key String       @unique
+  ehrMappings EhrMapping[]
+
+  @@map("clients")
+}
+
+model EhrMapping {
+  id               Int      @id @default(autoincrement())
+  name             String
+  api_version      String   @default("v1")
+  document_version Int
+  mapping_key      String
+  data             Json
+  variables        String[] // array of upper case strings
+  client_id        Int
+  client           Client   @relation(fields: [client_id], references: [id])
+  hidden           Boolean  @default(false)
+
+  @@unique([mapping_key, document_version])
+  @@map("ehr_mappings")
+}
+
+
+model User {
+  id       Int     @id @default(autoincrement())
+  username String  @unique
+  password String
+
+  @@map("users")
+}
+
+model Questionnaire {
+  id               Int            @id @default(autoincrement())
+  name             String
+  document_version Int
+  api_version      String         @default("v1")
+  ehr_mapping_key  String
+  questionnaire_key String        @default("default_key")
+  hidden          Boolean        @default(false)
+  data             Json           // JSON Record<string, string>
+
+  patientForms     PatientForm[]  @relation("QuestionnairePatientForms")
+
+  @@map("questionnaires")
+}
+
+model PatientForm {
+  id             Int          @id @default(autoincrement())
+  questionnaire_id Int
+  data           Json         // JSON Record<string, string>
+  patient_email  String
+
+  questionnaire  Questionnaire @relation("QuestionnairePatientForms", fields: [questionnaire_id], references: [id])
+
+  @@map("patient_forms")
+}
